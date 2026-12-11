@@ -99,7 +99,7 @@ import BiliComment from "../model/biliComment.js";
 import DouyinComment from "../model/douyinComment.js";
 import config from "../model/config.js";
 import KugouStatusModel from "../model/kugou-status.js";
-import NeteaseModel from "../model/netease.js";
+import NeteaseModel, { buildNeteaseStatusCardData } from "../model/netease.js";
 import NeteaseMusicInfo from '../model/neteaseMusicInfo.js';
 import * as aBogus from "../utils/a-bogus.cjs";
 import { downloadM3u8Videos, mergeAcFileToMp4, parseM3u8, parseUrl } from "../utils/acfun.js";
@@ -3303,61 +3303,48 @@ export class tools extends plugin {
                     "Cookie": cookie,
                 },
             });
-            const userInfo = statusResponse.data?.data?.profile;
+            const statusBody = statusResponse.data || {};
+            const userInfo = statusBody?.data?.profile || statusBody?.profile;
             if (!userInfo) {
-                e.reply(`暂未登录${cookieName}，请发 ${isCloud ? '#rncq' : '#rnq'} 进行登陆绑定ck`);
-                return;
+                await e.reply(`暂未登录${cookieName}，请发 ${isCloud ? '#rncq' : '#rnq'} 进行登陆绑定ck`);
+                return true;
             }
 
-            const vipResponse = await axios.get(`${autoSelectNeteaseApi}/vip/info?uid=${userInfo.userId}`, {
-                headers: {
-                    "User-Agent": COMMON_USER_AGENT,
-                    "Cookie": cookie,
-                },
-            });
-            const vipInfo = vipResponse.data?.data;
-
-            const checkVipStatus = async (vipLevel, expireTime, nickname, avatarUrl) => {
-                const expireDate = new Date(expireTime);
-                if (expireDate > Date.now()) {
-                    const vipLevelData = vipLevel.split("\n");
-                    const neteaseData = await new NeteaseModel(e).getData({
-                        avatarUrl: `${avatarUrl}?param=170y170`,
-                        nickname,
-                        vipLevel: vipLevelData[0],
-                        musicQuality: vipLevelData[2],
-                        expireDate: expireDate.toLocaleString(),
-                        cookieName: cookieName,
-                    });
-                    let img = await puppeteer.screenshot("netease", neteaseData);
-                    e.reply(img, true);
-                    return true;
-                }
-                return false;
+            const headers = {
+                "User-Agent": COMMON_USER_AGENT,
+                "Cookie": cookie,
             };
-
-            if (vipInfo.redplus.vipCode !== 0 && await checkVipStatus(`SVIP${vipInfo.redplus.vipLevel}\n最高解析音质:\n jymaster(超清母带)`, vipInfo.redplus.expireTime, userInfo.nickname, userInfo.avatarUrl)) {
-                return;
-            }
-            if (vipInfo.associator.vipCode !== 0 && await checkVipStatus(`VIP${vipInfo.associator.vipLevel}\n最高解析音质:\n jyeffect(高清环绕音)`, vipInfo.associator.expireTime, userInfo.nickname, userInfo.avatarUrl)) {
-                return;
-            }
-
-            // 如果都已过期，发送 VIP 已过期信息
-            const neteaseData = await new NeteaseModel(e).getData({
-                avatarUrl: `${userInfo.avatarUrl}?param=170y170`,
-                nickname: userInfo.nickname,
-                vipLevel: vipInfo.redplus.vipCode !== 0 ? `SVIP${vipInfo.redplus.vipLevel}(已过期)` : vipInfo.associator.vipCode !== 0 ? `VIP${vipInfo.associator.vipLevel}(已过期)` : '未开通',
-                musicQuality: 'standard(标准)',
-                expireDate: '未开通',
-                cookieName: cookieName,
+            const uid = encodeURIComponent(userInfo.userId);
+            const [vipResult, detailResult, levelResult, subcountResult] = await Promise.allSettled([
+                axios.get(`${autoSelectNeteaseApi}/vip/info?uid=${uid}`, { headers, timeout: 10000 }),
+                axios.get(`${autoSelectNeteaseApi}/user/detail?uid=${uid}`, { headers, timeout: 10000 }),
+                axios.get(`${autoSelectNeteaseApi}/user/level`, { headers, timeout: 10000 }),
+                axios.get(`${autoSelectNeteaseApi}/user/subcount`, { headers, timeout: 10000 }),
+            ]);
+            const getResultData = result => result?.status === "fulfilled"
+                ? (result.value?.data?.data || result.value?.data || {})
+                : {};
+            const vipInfo = getResultData(vipResult);
+            const userDetail = getResultData(detailResult);
+            const userLevel = getResultData(levelResult);
+            const userSubcount = getResultData(subcountResult);
+            const cardData = buildNeteaseStatusCardData({
+                userInfo,
+                userDetail,
+                userLevel,
+                userSubcount,
+                vipInfo,
+                cookieName,
             });
-            let img = await puppeteer.screenshot("netease", neteaseData);
-            e.reply(img, true);
+            const screenData = await new NeteaseModel(e).getData(cardData);
+            const img = await puppeteer.screenshot("netease", screenData);
+            if (!img) throw new Error("网易云状态卡片渲染失败");
+            await e.reply(img);
         } catch (error) {
             logger.error(`获取${cookieName}状态时出错:`, error);
-            e.reply(`获取${cookieName}状态时出错，请稍后再试`);
+            await e.reply(`获取${cookieName}状态时出错，请稍后再试`);
         }
+        return true;
     }
 
     // 轮询网易云状态
@@ -3579,10 +3566,11 @@ export class tools extends plugin {
             const cardData = buildKugouStatusCardData(detailResp, vipResp, this.kugouCookie);
             const screenData = await new KugouStatusModel(e).getData(cardData);
             const img = await puppeteer.screenshot("kugou-status", screenData);
-            e.reply(img, true);
+            if (!img) throw new Error("酷狗状态卡片渲染失败");
+            await e.reply(img);
         } catch (error) {
             logger.error("[R插件][kugouStatus] 获取酷狗状态时出错:", error);
-            e.reply("获取酷狗状态时出错，请稍后再试");
+            await e.reply("获取酷狗状态时出错，请稍后再试");
         }
         return true;
     }

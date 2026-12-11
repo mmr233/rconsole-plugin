@@ -3,303 +3,389 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>酷狗状态卡</title>
+    <title>酷狗音乐 · 用户信息卡片</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        @keyframes float {
-            0% {
-                transform: translateY(0px);
-            }
-            50% {
-                transform: translateY(-18px);
-            }
-            100% {
-                transform: translateY(0px);
-            }
-        }
-
         :root {
-            --kg-primary: #24BBF9;
-            --kg-bg-1: #D4F5FE;
-            --kg-bg-2: #EDF8FC;
-            --kg-bg-3: #F4F9FD;
-            --kg-text: #21455B;
-            --kg-subtext: #69879B;
-            --kg-border: rgba(36, 187, 249, 0.14);
-            --kg-shadow: rgba(46, 122, 164, 0.14);
+            --blue: #24bbf9;
+            --blue-soft: rgba(36, 187, 249, 0.14);
+            --text: #17364a;
+            --muted: #6d899b;
+            --line: rgba(36, 143, 190, 0.18);
         }
+
+        * { box-sizing: border-box; }
 
         html, body {
-            width: 100%;
+            margin: 0;
             min-height: 100%;
-            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
-            background:
-                radial-gradient(circle at 12% 18%, rgba(255, 255, 255, 0.92) 0%, transparent 24%),
-                radial-gradient(circle at 88% 22%, rgba(255, 255, 255, 0.8) 0%, transparent 18%),
-                linear-gradient(135deg, var(--kg-bg-1) 0%, var(--kg-bg-2) 45%, var(--kg-bg-3) 100%);
-            overflow: hidden;
+            background: #dff6fc;
         }
 
-        .background-text {
-            position: absolute;
-            color: rgba(36, 187, 249, 0.11);
-            font-weight: 800;
-            letter-spacing: 4px;
-            pointer-events: none;
-            user-select: none;
-            white-space: nowrap;
+        body {
+            color: var(--text);
+            font-family: "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
         }
 
-        .text-1 {
-            top: 7%;
-            left: -28px;
-            font-size: 92px;
-            animation: float 8s ease-in-out infinite;
-        }
-
-        .text-2 {
-            top: 42%;
-            right: -48px;
-            font-size: 84px;
-            animation: float 10s ease-in-out infinite;
-        }
-
-        .text-3 {
-            bottom: 11%;
-            left: 48%;
-            font-size: 78px;
-            animation: float 9s ease-in-out infinite;
-        }
-
-        .page {
+        #container {
             min-height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 36px 24px;
-            position: relative;
-            z-index: 1;
+            padding: 30px;
+            overflow: hidden;
+            background:
+                radial-gradient(circle at 10% 10%, rgba(255, 255, 255, 0.95), transparent 29%),
+                radial-gradient(circle at 93% 87%, rgba(36, 187, 249, 0.19), transparent 31%),
+                linear-gradient(135deg, #d5f6fd 0%, #eefbfe 48%, #f9fcfd 100%);
         }
 
         .card {
             position: relative;
-            width: 100%;
-            max-width: 540px;
+            width: 700px;
+            max-width: 100%;
+            overflow: hidden;
+            padding: 28px;
+            border: 1px solid rgba(255, 255, 255, 0.92);
             border-radius: 28px;
-            padding: 34px 30px 28px;
-            background: rgba(255, 255, 255, 0.92);
-            border: 1px solid rgba(255, 255, 255, 0.85);
-            box-shadow: 0 24px 60px var(--kg-shadow);
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 26px 70px rgba(46, 122, 164, 0.2), inset 0 1px 0 #fff;
+        }
+
+        .card::before,
+        .card::after {
+            content: "";
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .card::before {
+            top: -145px;
+            right: -85px;
+            width: 320px;
+            height: 320px;
+            background: radial-gradient(circle, rgba(36, 187, 249, 0.22), transparent 68%);
+        }
+
+        .card::after {
+            bottom: -190px;
+            left: -100px;
+            width: 330px;
+            height: 330px;
+            background: radial-gradient(circle, rgba(72, 220, 255, 0.13), transparent 68%);
+        }
+
+        .brand-row,
+        .profile,
+        .name-row,
+        .stats,
+        .membership-head,
+        .membership-title,
+        .detail-grid,
+        .footer {
+            position: relative;
+            z-index: 1;
+        }
+
+        .brand-row {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            color: #48748b;
+            font-size: 13px;
+            letter-spacing: 0.06em;
+        }
+
+        .brand-mark {
+            display: inline-flex;
+            width: 24px;
+            height: 24px;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #24bbf9, #68dcff);
+            box-shadow: 0 7px 17px rgba(36, 187, 249, 0.3);
+        }
+
+        .scope {
+            margin-left: auto;
+            padding: 5px 9px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            color: var(--muted);
+            font-size: 11px;
+            letter-spacing: 0;
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-top: 25px;
         }
 
         .avatar-wrap {
-            position: absolute;
-            top: -34px;
-            right: 28px;
-            width: 118px;
-            height: 118px;
+            position: relative;
+            flex: 0 0 104px;
+            width: 104px;
+            height: 104px;
+            padding: 3px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #24bbf9, #8ae7ff 58%, #d8f9ff);
+            box-shadow: 0 14px 29px rgba(36, 187, 249, 0.23);
         }
 
         .avatar {
             width: 100%;
             height: 100%;
-            border-radius: 50%;
+            display: block;
             object-fit: cover;
-            border: 6px solid rgba(255, 255, 255, 0.96);
-            box-shadow: 0 12px 30px rgba(36, 187, 249, 0.22);
-            background: #ffffff;
+            border: 4px solid #fff;
+            border-radius: 50%;
+            background: #edfaff;
         }
 
         .avatar-badge {
             position: absolute;
-            right: -4px;
-            bottom: 4px;
-            min-width: 46px;
-            height: 30px;
-            padding: 0 10px;
-            border-radius: 999px;
-            background: linear-gradient(135deg, #24BBF9, #62D7FF);
-            color: #ffffff;
-            border: 3px solid #ffffff;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 13px;
-            font-weight: 700;
-        }
-
-        .eyebrow {
-            color: var(--kg-primary);
-            font-size: 15px;
-            font-weight: 700;
-            letter-spacing: 2px;
-        }
-
-        .username {
-            margin-top: 14px;
-            max-width: 340px;
-            color: var(--kg-text);
-            font-size: 31px;
+            right: -9px;
+            bottom: 5px;
+            padding: 4px 7px;
+            border: 2px solid #fff;
+            border-radius: 7px;
+            color: #fff;
+            font-size: 10px;
             font-weight: 800;
+            background: linear-gradient(135deg, #24bbf9, #5dd8ff);
+            box-shadow: 0 5px 12px rgba(36, 187, 249, 0.25);
+        }
+
+        .identity { min-width: 0; flex: 1; }
+
+        .name-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        h1 {
+            max-width: 100%;
+            margin: 0;
+            color: var(--text);
+            font-size: 29px;
             line-height: 1.2;
             word-break: break-all;
         }
 
-        .identity-row {
-            margin-top: 20px;
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 12px;
-        }
-
-        .identity-item,
-        .vip-panel,
-        .stat {
-            border: 1px solid var(--kg-border);
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(231, 247, 252, 0.72));
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
-        }
-
-        .identity-item {
-            border-radius: 18px;
-            padding: 14px 16px;
-        }
-
-        .label {
-            color: var(--kg-subtext);
-            font-size: 13px;
-            margin-bottom: 8px;
-        }
-
-        .value {
-            color: var(--kg-text);
-            font-size: 16px;
-            font-weight: 700;
-            line-height: 1.45;
-            word-break: break-all;
-        }
-
-        .vip-panel {
-            margin-top: 18px;
-            border-radius: 22px;
-            padding: 20px 18px;
-        }
-
-        .vip-head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-        }
-
-        .vip-tag {
+        .pill {
             display: inline-flex;
             align-items: center;
-            min-height: 34px;
-            padding: 0 14px;
+            min-height: 24px;
+            padding: 2px 9px;
+            border: 1px solid var(--line);
             border-radius: 999px;
-            background: rgba(36, 187, 249, 0.14);
-            color: var(--kg-primary);
-            font-size: 19px;
-            font-weight: 800;
+            color: #43819e;
+            font-size: 11px;
+            white-space: nowrap;
+            background: rgba(36, 187, 249, 0.08);
         }
 
-        .vip-state {
-            color: var(--kg-subtext);
-            font-size: 14px;
-            font-weight: 700;
+        .vip-pill {
+            color: #fff;
+            border-color: transparent;
+            background: linear-gradient(135deg, #24bbf9, #63d9ff);
         }
 
-        .vip-subtitle {
-            margin-top: 14px;
-            color: var(--kg-text);
-            font-size: 17px;
-            font-weight: 700;
-        }
-
-        .vip-expire {
-            margin-top: 8px;
-            color: var(--kg-subtext);
-            font-size: 15px;
-            line-height: 1.5;
+        .signature {
+            margin-top: 9px;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.55;
         }
 
         .stats {
-            margin-top: 20px;
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 12px;
+            gap: 9px;
+            margin-top: 14px;
         }
 
         .stat {
-            border-radius: 18px;
-            padding: 18px 10px 16px;
-            text-align: center;
+            min-width: 0;
+            padding: 11px 12px;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(230, 248, 253, 0.72));
         }
 
-        .stat-value {
-            color: var(--kg-text);
-            font-size: 26px;
-            font-weight: 800;
-            line-height: 1.1;
-            word-break: break-all;
+        .stat-value { overflow: hidden; color: var(--text); font-size: 17px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+        .stat-label { margin-top: 4px; color: var(--muted); font-size: 11px; }
+
+        .divider {
+            height: 1px;
+            margin: 25px 0 20px;
+            background: var(--line);
         }
 
-        .stat-label {
-            margin-top: 8px;
-            color: var(--kg-subtext);
-            font-size: 14px;
+        .membership {
+            position: relative;
+            z-index: 1;
+            padding: 18px;
+            border: 1px solid rgba(36, 187, 249, 0.2);
+            border-radius: 20px;
+            background: linear-gradient(135deg, rgba(226, 248, 253, 0.92), rgba(245, 252, 254, 0.96));
+        }
+
+        .membership-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .membership-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
+
+        .membership-icon {
+            display: inline-flex;
+            flex: 0 0 34px;
+            width: 34px;
+            height: 34px;
+            align-items: center;
+            justify-content: center;
+            border-radius: 11px;
+            color: #fff;
+            font-size: 17px;
+            background: linear-gradient(135deg, #24bbf9, #63d9ff);
+        }
+
+        .membership-name { color: var(--text); font-size: 15px; font-weight: 800; }
+        .membership-sub { margin-top: 3px; color: var(--muted); font-size: 11px; }
+
+        .status {
+            flex: 0 0 auto;
+            padding: 5px 9px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            color: #3c87a5;
+            font-size: 11px;
+            background: var(--blue-soft);
+        }
+
+        .quality-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 18px;
+            margin-top: 15px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .quality-row strong { color: #2d6077; font-weight: 700; }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 9px;
+            margin-top: 18px;
+        }
+
+        .detail {
+            min-width: 0;
+            padding: 12px 13px;
+            border: 1px solid var(--line);
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.64);
+        }
+
+        .detail-label { color: var(--muted); font-size: 11px; }
+        .detail-value {
+            overflow: hidden;
+            margin-top: 5px;
+            color: var(--text);
+            font-size: 13px;
+            font-weight: 700;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .footer {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 18px;
+            color: #8eabb8;
+            font-size: 10px;
+            letter-spacing: 0.04em;
+        }
+
+        @media (max-width: 560px) {
+            #container { padding: 16px; }
+            .card { padding: 21px; border-radius: 22px; }
+            .profile { align-items: flex-start; gap: 15px; }
+            .avatar-wrap { flex-basis: 82px; width: 82px; height: 82px; }
+            h1 { font-size: 23px; }
+            .stats, .detail-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
 <body>
-<div class="background-text text-1">KUGOU</div>
-<div class="background-text text-2">酷狗音乐</div>
-<div class="background-text text-3">RKS</div>
-<div class="page">
+<div id="container">
     <div class="card">
-        <div class="avatar-wrap">
-            <img src="{{ kugouStatusData.avatarUrl }}" alt="用户头像" class="avatar">
-            {{ if kugouStatusData.hasActiveVip }}
-            <div class="avatar-badge">{{ kugouStatusData.vipTitle }}</div>
-            {{ /if }}
-        </div>
-        <div class="eyebrow">KUGOU STATUS</div>
-        <div class="username">{{ kugouStatusData.nickname }}</div>
-
-        <div class="identity-row">
-            <div class="identity-item">
-                <div class="label">UID</div>
-                <div class="value">{{ kugouStatusData.uid }}</div>
-            </div>
-            <div class="identity-item">
-                <div class="label">上次登录</div>
-                <div class="value">{{ kugouStatusData.loginTime }}</div>
-            </div>
+        <div class="brand-row">
+            <span class="brand-mark">KG</span>
+            <span>酷狗音乐 · 用户信息卡片</span>
+            <span class="scope">账号状态</span>
         </div>
 
-        <div class="vip-panel">
-            <div class="vip-head">
-                <div class="vip-tag">{{ kugouStatusData.vipTitle }}</div>
-                <div class="vip-state">{{ kugouStatusData.vipStateText }}</div>
+        <div class="profile">
+            <div class="avatar-wrap">
+                <img class="avatar" src="{{ kugouStatusData.avatarUrl }}" alt="酷狗头像">
+                {{ if kugouStatusData.hasActiveVip }}<span class="avatar-badge">{{ kugouStatusData.vipTitle }}</span>{{ /if }}
             </div>
-            <div class="vip-subtitle">{{ kugouStatusData.vipSubtitle }}</div>
-            <div class="vip-expire">{{ kugouStatusData.vipExpireText }}</div>
+            <div class="identity">
+                <div class="name-row">
+                    <h1>{{ kugouStatusData.nickname }}</h1>
+                    <span class="pill">UID {{ kugouStatusData.uid }}</span>
+                    <span class="pill vip-pill">{{ kugouStatusData.vipTitle }}</span>
+                </div>
+                <div class="signature">酷狗账号已登录，可使用本地解析服务。</div>
+                <div class="stats">
+                    {{ each kugouStatusData.stats item }}
+                    <div class="stat"><div class="stat-value">{{ item.value }}</div><div class="stat-label">{{ item.label }}</div></div>
+                    {{ /each }}
+                </div>
+            </div>
         </div>
 
-        <div class="stats">
-            {{ each kugouStatusData.stats item }}
-            <div class="stat">
-                <div class="stat-value">{{ item.value }}</div>
-                <div class="stat-label">{{ item.label }}</div>
+        <div class="divider"></div>
+
+        <div class="membership">
+            <div class="membership-head">
+                <div class="membership-title">
+                    <span class="membership-icon">♫</span>
+                    <div>
+                        <div class="membership-name">{{ kugouStatusData.vipSubtitle }}</div>
+                        <div class="membership-sub">{{ kugouStatusData.vipExpireText }}</div>
+                    </div>
+                </div>
+                <span class="status">{{ kugouStatusData.vipStateText }}</span>
             </div>
-            {{ /each }}
+            <div class="quality-row">
+                <span>会员类型：<strong>{{ kugouStatusData.vipTitle }}</strong></span>
+                <span>上次登录：<strong>{{ kugouStatusData.loginTime }}</strong></span>
+            </div>
         </div>
+
+        <div class="detail-grid">
+            <div class="detail"><div class="detail-label">用户 ID</div><div class="detail-value">{{ kugouStatusData.uid }}</div></div>
+            <div class="detail"><div class="detail-label">登录状态</div><div class="detail-value">已登录</div></div>
+            <div class="detail"><div class="detail-label">数据来源</div><div class="detail-value">酷狗音乐 API</div></div>
+        </div>
+
+        <div class="footer"><span>KUGOU MUSIC</span><span>R CONSOLE</span></div>
     </div>
 </div>
 </body>
